@@ -1,3 +1,8 @@
+# 0.9.1 (Unreleased)
+
+- Expose `CodedInputStream.checkRecursionLimit()` so callers can honor the
+  input's configured nesting budget. Unknown-group skipping uses the same check.
+
 # 0.9.0 (2026-10-11)
 
 This release fixes byte-slice handling, malformed-input validation, and output

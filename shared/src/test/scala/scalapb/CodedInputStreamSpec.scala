@@ -46,6 +46,15 @@ object CodedInputStreamSpec extends TestSuite {
   }
 
   val tests = Tests {
+    test("public recursion check respects the configured input limit") {
+      for (in <- inputs(Array.emptyByteArray)) {
+        val previousLimit = in.setRecursionLimit(0)
+        intercept[InvalidProtocolBufferException](in.checkRecursionLimit())
+        assert(in.setRecursionLimit(previousLimit) == 0)
+        in.checkRecursionLimit()
+      }
+    }
+
     test("last tag tracks reads and resets at end of input") {
       for (in <- inputs(bytes(8, 42, 16, 7))) {
         assert(in.getLastTag() == 0)

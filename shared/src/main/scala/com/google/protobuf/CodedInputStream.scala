@@ -254,6 +254,13 @@ class CodedInputStream private (buffer: Array[Byte], input: InputStream) {
     recomputeBufferSizeAfterLimit()
   }
 
+  /** Checks whether the input can enter another nested message or group. */
+  @throws(classOf[InvalidProtocolBufferException])
+  def checkRecursionLimit(): Unit = {
+    if (recursionDepth >= recursionLimit)
+      throw InvalidProtocolBufferException.recursionLimitExceeded()
+  }
+
   /** Reads and discards a single field, given its tag value.
     *
     * @return
@@ -273,8 +280,7 @@ class CodedInputStream private (buffer: Array[Byte], input: InputStream) {
         skipRawBytes(readRawVarint32())
         true
       case WireFormat.WIRETYPE_START_GROUP =>
-        if (recursionDepth >= recursionLimit)
-          throw InvalidProtocolBufferException.recursionLimitExceeded()
+        checkRecursionLimit()
         recursionDepth += 1
         try {
           skipMessage()
