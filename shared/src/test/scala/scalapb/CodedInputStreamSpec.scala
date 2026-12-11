@@ -49,7 +49,7 @@ object CodedInputStreamSpec extends TestSuite {
     test("public recursion check respects the configured input limit") {
       for (in <- inputs(Array.emptyByteArray)) {
         val previousLimit = in.setRecursionLimit(0)
-        intercept[InvalidProtocolBufferException](in.checkRecursionLimit())
+        assertThrows[InvalidProtocolBufferException](in.checkRecursionLimit())
         assert(in.setRecursionLimit(previousLimit) == 0)
         in.checkRecursionLimit()
       }
