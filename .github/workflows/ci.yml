@@ -14,7 +14,7 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-          cache: sbt
+      - uses: scalapb/.github/sbt-dependencies@7cdc55731ac800b260bc5a17a8fb78ebfa3dba27
       - uses: sbt/setup-sbt@v1
       - run: sbt 'scalafmtCheckAll; scalafmtSbtCheck'
 
@@ -31,7 +31,9 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-          cache: sbt
+      - uses: scalapb/.github/sbt-dependencies@7cdc55731ac800b260bc5a17a8fb78ebfa3dba27
+        with:
+          scope: ${{ matrix.scala }}-${{ matrix.platform }}
       - uses: sbt/setup-sbt@v1
       - uses: actions/setup-node@v4
         if: matrix.platform == 'JS'
@@ -59,7 +61,9 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-          cache: sbt
+      - uses: scalapb/.github/sbt-dependencies@7cdc55731ac800b260bc5a17a8fb78ebfa3dba27
+        with:
+          scope: ${{ matrix.scala }}-JVM
       - uses: sbt/setup-sbt@v1
       - name: Check binary compatibility and run the old consumer on Java 8
         run: JAVA8_HOME="$JAVA_HOME_8_X64" sbt '++${{ matrix.scala }}; protobufRuntimeScalaJVM/mimaReportBinaryIssues; binaryConsumer/compatibilitySmoke'
