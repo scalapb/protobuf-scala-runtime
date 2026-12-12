@@ -14,9 +14,9 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-          cache: sbt
+      - uses: scalapb/.github/sbt-dependencies@7cdc55731ac800b260bc5a17a8fb78ebfa3dba27
       - uses: sbt/setup-sbt@v1
-      - run: sbt 'scalafmtCheckAll; scalafmtSbtCheck'
+      - run: sbt --server --batch 'scalafmtCheckAll; scalafmtSbtCheck'
 
   build:
     runs-on: ubuntu-24.04
@@ -31,7 +31,9 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-          cache: sbt
+      - uses: scalapb/.github/sbt-dependencies@7cdc55731ac800b260bc5a17a8fb78ebfa3dba27
+        with:
+          scope: ${{ matrix.scala }}-${{ matrix.platform }}
       - uses: sbt/setup-sbt@v1
       - uses: actions/setup-node@v4
         if: matrix.platform == 'JS'
@@ -41,7 +43,7 @@ jobs:
         if: matrix.platform == 'Native'
         run: sudo apt-get update && sudo apt-get install -y clang libgc-dev libunwind-dev
       - name: Compile and test
-        run: sbt '++${{ matrix.scala }}; protobufRuntimeScala${{ matrix.platform }}/test; integration${{ matrix.platform }}/test'
+        run: sbt --server --batch '++${{ matrix.scala }}; protobufRuntimeScala${{ matrix.platform }}/test; integration${{ matrix.platform }}/test'
 
   compatibility:
     runs-on: ubuntu-24.04
@@ -59,10 +61,12 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-          cache: sbt
+      - uses: scalapb/.github/sbt-dependencies@7cdc55731ac800b260bc5a17a8fb78ebfa3dba27
+        with:
+          scope: ${{ matrix.scala }}-JVM
       - uses: sbt/setup-sbt@v1
       - name: Check binary compatibility and run the old consumer on Java 8
-        run: JAVA8_HOME="$JAVA_HOME_8_X64" sbt '++${{ matrix.scala }}; protobufRuntimeScalaJVM/mimaReportBinaryIssues; binaryConsumer/compatibilitySmoke'
+        run: JAVA8_HOME="$JAVA_HOME_8_X64" sbt --server --batch '++${{ matrix.scala }}; protobufRuntimeScalaJVM/mimaReportBinaryIssues; binaryConsumer/compatibilitySmoke'
 
   # Stable required check for branch protection and Mergify, including failures.
   ci-passed:

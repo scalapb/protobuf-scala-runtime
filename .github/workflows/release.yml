@@ -26,7 +26,7 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-          cache: sbt
+      - uses: scalapb/.github/sbt-dependencies@7cdc55731ac800b260bc5a17a8fb78ebfa3dba27
       - uses: sbt/setup-sbt@v1
       - uses: actions/setup-node@v4
         with:
